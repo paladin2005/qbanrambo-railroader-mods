@@ -583,7 +583,9 @@ internal static class OrderActions
   {
     var load = Loads.Measure(locomotive);
     if (load.Total == 0) return "no freight cars";
-    return unloading ? $"{load.Empty} of {load.Total} empty" : $"{load.Full} of {load.Total} full";
+    var text = unloading ? $"{load.Empty} of {load.Total} empty" : $"{load.Full} of {load.Total} full";
+    var waiting = unloading ? load.Emptied - load.Empty : load.Filled - load.Full;
+    return waiting > 0 ? $"{text}, {waiting} waiting for a waybill" : text;
   }
 
   internal static void SetRunning(Car locomotive, bool running)

@@ -29,10 +29,10 @@ foreach ($assembly in @($info.assemblies | Where-Object { $_ })) {
   if ($fileVersion -ne "$($info.version).0") { throw "$assembly is version $fileVersion, Info.json says $($info.version)" }
 }
 
-$folder = "$($info.identifier.Replace('/', '-'))-$($info.version)"
+$folder = $info.identifier.Replace('/', '-')
 $dist = Join-Path $root "dist"
 $staging = Join-Path $dist $folder
-$zip = Join-Path $dist "$folder.zip"
+$zip = Join-Path $dist "$folder-$($info.version).zip"
 if (Test-Path $staging) { Remove-Item $staging -Recurse -Force }
 New-Item -ItemType Directory -Force $staging | Out-Null
 Copy-Item (Join-Path $source "*") $staging -Recurse -Force

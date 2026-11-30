@@ -10,7 +10,7 @@ Paints the game's terrain under Railroader's map, with its rivers, lakes and mou
 
 ## Install
 
-1. Copy the mod's folder (the one with `Info.json`) into `Documents\Railroader\Mods` (create the folder if it doesn't exist).
+1. Copy the mod's folder (the one with `Info.json`) into `Documents\Railroader\Mods` (create the folder if it doesn't exist), so you end up with `Documents\Railroader\Mods\qbanrambo-map-plus\Info.json`. When you update, unzip over it, and delete any older folder of the mod first: versions up to 1.9.1 had the version in the folder name, like `qbanrambo-map-plus-1.9.1`. With two folders of the same mod, Railroader loads only one of them, often the old one.
 2. In Railroader, turn on **Preferences > Features > Experimental > Allow Unsafe DLL Mods** and restart the game.
 3. Open **Mods** on the main menu, enable **Map Plus** and click **Apply**.
 
@@ -184,6 +184,10 @@ Once a session, when a game loads, the mod asks Nexus Mods whether the QbanRambo
 Disable **Map Plus** in **Mods**, or delete its folder from `Documents\Railroader\Mods`, and restart the game. It doesn't change your saves.
 
 ## Changelog
+
+### 1.9.2
+
+- The zip holds a folder without the version (`qbanrambo-map-plus`), so it unzips over the old one. Delete any older folder like `qbanrambo-map-plus-1.9.1`: with two folders of the mod, Railroader loads only one of them, often the old one, and versions before 1.9.0 don't work on Railroader 0.6.3.
 
 ### 1.9.1
 

@@ -28,6 +28,7 @@ internal sealed class Dispatcher : MonoBehaviour
   private const float ArrivalTolerance = 15f;
   private const float MovingSpeed = 0.5f;
   private const double LoadStallGameSeconds = 2 * 60 * 60;
+  private const double NoWaybillGameSeconds = 30 * 60;
   private const double FullStallGameSeconds = 60 * 60;
   private const float BackOffMeters = 6f;
   private const float RerouteSeconds = 30f;
@@ -551,6 +552,11 @@ internal sealed class Dispatcher : MonoBehaviour
     {
       runner.LoadFill = load.Fill;
       runner.LoadProgressAt = now;
+    }
+    else if ((runner.Unloading ? load.AllEmptied : load.AllFilled) && now - runner.LoadProgressAt > NoWaybillGameSeconds)
+    {
+      Toast.Present($"{locomotive.DisplayName}: the cars are {(runner.Unloading ? "empty" : "full")} but got no new waybill, going on", ToastPosition.Bottom);
+      Complete(locomotive, orders);
     }
     else if (now - runner.LoadProgressAt > LoadStallGameSeconds)
     {

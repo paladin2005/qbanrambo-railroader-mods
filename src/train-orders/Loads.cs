@@ -8,20 +8,26 @@ namespace QbanRambo.TrainOrders;
 
 internal readonly struct LoadState
 {
-  public LoadState(int full, int empty, int total, float fill)
+  public LoadState(int full, int empty, int filled, int emptied, int total, float fill)
   {
     Full = full;
     Empty = empty;
+    Filled = filled;
+    Emptied = emptied;
     Total = total;
     Fill = fill;
   }
 
   public int Full { get; }
   public int Empty { get; }
+  public int Filled { get; }
+  public int Emptied { get; }
   public int Total { get; }
   public float Fill { get; }
   public bool AllFull => Full >= Total;
   public bool AllEmpty => Empty >= Total;
+  public bool AllFilled => Filled >= Total;
+  public bool AllEmptied => Emptied >= Total;
 }
 
 internal static class Loads
@@ -33,6 +39,8 @@ internal static class Loads
   {
     var full = 0;
     var empty = 0;
+    var filled = 0;
+    var emptied = 0;
     var total = 0;
     var fill = 0f;
     foreach (var car in locomotive.EnumerateCoupled().Where(IsLoadable))
@@ -41,10 +49,12 @@ internal static class Loads
       var pending = AtDestination(car);
       total++;
       fill += share;
+      if (share >= FullShare) filled++;
+      if (share <= EmptyShare) emptied++;
       if (share >= FullShare && !pending) full++;
       if (share <= EmptyShare && !pending) empty++;
     }
-    return new LoadState(full, empty, total, fill);
+    return new LoadState(full, empty, filled, emptied, total, fill);
   }
 
   internal static int Spotted(Car locomotive) => locomotive.EnumerateCoupled().Count(car => car is not BaseLocomotive && !car.CarType.IsTender && AtDestination(car));

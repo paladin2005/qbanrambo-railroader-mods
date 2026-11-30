@@ -506,6 +506,7 @@ internal sealed class OrderList
   {
     Running = false;
     Status = DoneStatus;
+    Speed = 0;
   }
 
   public void RemoveAt(int index)

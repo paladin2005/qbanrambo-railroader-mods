@@ -11,7 +11,7 @@ Chained orders for Railroader's auto engineer (AE). Queue up waypoints, coupling
 
 ## Install
 
-1. Copy the mod's folder (the one with `Info.json`) into `Documents\Railroader\Mods` (create the folder if it doesn't exist).
+1. Copy the mod's folder (the one with `Info.json`) into `Documents\Railroader\Mods` (create the folder if it doesn't exist), so you end up with `Documents\Railroader\Mods\qbanrambo-train-orders\Info.json`. When you update, unzip over it, and delete any older folder of the mod first: versions up to 1.11.1 had the version in the folder name, like `qbanrambo-train-orders-1.11.1`. With two folders of the same mod, Railroader loads only one of them, often the old one.
 2. In Railroader, turn on **Preferences > Features > Experimental > Allow Unsafe DLL Mods** and restart the game.
 3. Open **Mods** on the main menu, enable **Train Orders** and click **Apply**.
 
@@ -187,6 +187,13 @@ Once a session, when a game loads, the mod asks Nexus Mods whether the QbanRambo
 Clear the orders of your locomotives, then disable **Train Orders** in **Mods**, or delete its folder from `Documents\Railroader\Mods`, and restart the game.
 
 ## Changelog
+
+### 1.11.2
+
+- Fixed: **Couple at** Front or Rear could turn the engine on a wye to reach the far end of the cars; it now runs around them on a siding when it can, and only turns the engine when there's no other way.
+- Fixed: **Wait until loaded** never ended with MoW cars, or any car the industry doesn't give a new waybill. When every car is full (or empty, for **Wait until unloaded**) and nothing changes for 30 game minutes, the order ends with a message, and the order shows how many cars wait for a waybill.
+- Fixed: a **Set speed** kept working after the orders were done, so new orders ran at the old speed instead of the engineer's slider.
+- The zip holds a folder without the version (`qbanrambo-train-orders`), so it unzips over the old one. Delete any older folder like `qbanrambo-train-orders-1.11.1`: with two folders of the mod, Railroader loads only one of them, often the old one.
 
 ### 1.11.1
 

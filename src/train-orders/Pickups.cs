@@ -19,6 +19,7 @@ internal static class Pickups
   private const int MaxSegments = 60;
   private const int MaxGroups = 8;
   private const float ReversalCost = 200f;
+  private const float TurnedDot = -0.3f;
 
   internal static OrderWaypoint? Nearest(BaseLocomotive locomotive, OrderStep previous, CutSide side, out Car target, out string problem)
   {
@@ -155,8 +156,10 @@ internal static class Pickups
     message = null;
     var view = Graph.Shared.Current;
     var arrivings = side == CutSide.Auto ? new[] { WaypointEnd.A, WaypointEnd.B } : new[] { Maneuvers.EndToward(locomotive, side) };
+    Vector3? facing = side == CutSide.Auto ? null : Flat(locomotive.LocationF.GetPosition() - locomotive.LocationR.GetPosition());
     PlacementPlan? best = null;
     var bestCost = float.MaxValue;
+    var bestTurns = true;
     foreach (var car in candidates)
     {
       foreach (var end in new[] { Car.End.F, Car.End.R })
@@ -194,9 +197,11 @@ internal static class Pickups
             continue;
           }
           var cost = distance + reversals * ReversalCost;
-          if (best.HasValue && cost >= bestCost) continue;
+          var turns = facing.HasValue && Turns(facing.Value, car, mark, side);
+          if (best.HasValue && (turns && !bestTurns || turns == bestTurns && cost >= bestCost)) continue;
           best = plan;
           bestCost = cost;
+          bestTurns = turns;
           target = car;
         }
       }
@@ -204,6 +209,19 @@ internal static class Pickups
     if (!best.HasValue) return null;
     message = null;
     return best.Value.Waypoint;
+  }
+
+  private static bool Turns(Vector3 facing, Car car, Location mark, CutSide side)
+  {
+    var towardCar = Flat(car.GetCenterPosition() - mark.GetPosition());
+    var arriving = side == CutSide.Rear ? -towardCar : towardCar;
+    return Vector3.Dot(facing, arriving) < TurnedDot;
+  }
+
+  private static Vector3 Flat(Vector3 vector)
+  {
+    vector.y = 0f;
+    return vector.normalized;
   }
 
   private static (float Distance, int Reversals) Measure(PlacementPlan plan)
