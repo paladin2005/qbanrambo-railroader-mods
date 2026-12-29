@@ -81,6 +81,9 @@ internal static class Fuel
 
   private const float SnapRadius = 10f;
   private const float FullShare = 0.999f;
+  private const float LandmarkRadius = 300f;
+  private const float IndustryRadius = 600f;
+  private const float RefreshSeconds = 5f;
 
   private static readonly MethodInfo FuelCarMethod = AccessTools.Method(typeof(SteamLocomotive), "FuelCar");
   private static readonly FieldInfo SourceIndustryField = AccessTools.Field(typeof(CarLoadTargetLoader), "sourceIndustryId");
@@ -171,6 +174,105 @@ internal static class Fuel
   internal static bool IsFull(FuelSlot slot, Load load) => Level(slot, load) > FullShare;
 
   internal static string LoadName(Load load) => string.IsNullOrWhiteSpace(load?.description) ? load?.id : load.description;
+
+  private static List<FuelStop> _all;
+  private static float _refreshedAt = float.MinValue;
+
+  internal static List<FuelStop> All()
+  {
+    if (_all == null || Time.unscaledTime - _refreshedAt >= RefreshSeconds)
+    {
+      _all = Stops();
+      _refreshedAt = Time.unscaledTime;
+    }
+    return _all;
+  }
+
+  private static readonly Dictionary<string, string> FriendlyNames = new()
+  {
+    ["water-column-bryson"] = "main line",
+  };
+
+  internal static string Label(FuelStop stop, List<FuelStop> all = null)
+  {
+    if (stop == null) return null;
+    all ??= All();
+    if (FriendlyNames.ContainsKey(stop.Id)) return Resolved(stop, all);
+    var siblings = all.Where(other => other.Id != stop.Id && SamePlace(stop, other)).ToList();
+    if (siblings.Count == 0) return stop.Name;
+    var landmark = Landmark(stop, all);
+    if (landmark == null) return $"{stop.Name} ({stop.Id})";
+    var text = $"{stop.Name} ({landmark})";
+    return siblings.Any(other => Resolved(other, all) == text) ? $"{stop.Name} ({stop.Id})" : text;
+  }
+
+  private static string Resolved(FuelStop stop, List<FuelStop> all)
+  {
+    if (FriendlyNames.TryGetValue(stop.Id, out var friendly)) return $"{stop.Name} ({friendly})";
+    var landmark = Landmark(stop, all);
+    return landmark == null ? $"{stop.Name} ({stop.Id})" : $"{stop.Name} ({landmark})";
+  }
+
+  private static bool SamePlace(FuelStop first, FuelStop second)
+  {
+    return first.Name == second.Name && first.Town == second.Town && first.Load.id == second.Load.id;
+  }
+
+  private static string Landmark(FuelStop stop, List<FuelStop> all)
+  {
+    var fuel = all
+      .Where(other => other.Id != stop.Id && other.Load.id != stop.Load.id && Apart(stop, other) <= LandmarkRadius)
+      .OrderBy(other => Apart(stop, other))
+      .FirstOrDefault();
+    if (fuel != null) return $"by the {fuel.LoadName.ToLowerInvariant()}";
+    var source = SourceIndustryName(stop);
+    if (!string.IsNullOrEmpty(source)) return $"at {source}";
+    var industry = NearestIndustry(stop);
+    return industry == null ? null : $"near {industry.Value.Name}";
+  }
+
+  private static float Apart(FuelStop first, FuelStop second) => Vector3.Distance(first.Point.ZeroY(), second.Point.ZeroY());
+
+  private static string SourceIndustryId(FuelStop stop)
+  {
+    try { return SourceIndustryField?.GetValue(stop.Loader) as string; }
+    catch (Exception) { return null; }
+  }
+
+  private static string SourceIndustryName(FuelStop stop)
+  {
+    var id = SourceIndustryId(stop);
+    if (string.IsNullOrEmpty(id)) return null;
+    try { return OpsController.Shared?.IndustryForId(id)?.DisplayName; }
+    catch (Exception) { return null; }
+  }
+
+  private static (string Name, float Distance)? NearestIndustry(FuelStop stop)
+  {
+    var ops = OpsController.Shared;
+    if (ops == null) return null;
+    string name = null;
+    var best = IndustryRadius;
+    foreach (var area in ops.Areas ?? Enumerable.Empty<Area>())
+    {
+      if (area?.Industries == null) continue;
+      foreach (var industry in area.Industries)
+      {
+        if (industry?.TrackDisplayables == null) continue;
+        foreach (var track in industry.TrackDisplayables)
+        {
+          if (track == null) continue;
+          var distance = Vector3.Distance(stop.Point.ZeroY(), track.CenterPoint.ZeroY());
+          if (distance < best)
+          {
+            best = distance;
+            name = industry.DisplayName;
+          }
+        }
+      }
+    }
+    return name == null ? null : (name, best);
+  }
 
   internal static List<FuelStop> Stops()
   {

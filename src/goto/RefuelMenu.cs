@@ -29,12 +29,13 @@ internal static class RefuelMenu
   private static IReadOnlyList<MenuItem> Items(BaseLocomotive locomotive, Car fuelCar)
   {
     var loads = Fuel.Slots(fuelCar).Select(entry => entry.Load.id).ToList();
-    var stops = Fuel.Stops().Where(stop => loads.Contains(stop.Load.id)).ToList();
+    var all = Fuel.Stops();
+    var stops = all.Where(stop => loads.Contains(stop.Load.id)).ToList();
     if (stops.Count == 0) return new[] { MenuItem.Action("No fuel loaders available", null, disabled: true) };
     var origin = locomotive.GetCenterPosition(Graph.Shared.Current);
     var entries = new List<(int Group, float Distance, MenuItem Item)>();
     foreach (var pair in Pairs(stops)) entries.Add((0, pair.Min(stop => Away(origin, stop)), PairItem(locomotive, fuelCar, pair, origin)));
-    foreach (var stop in stops) entries.Add((1, Away(origin, stop), StopItem(locomotive, fuelCar, stop, origin)));
+    foreach (var stop in stops) entries.Add((1, Away(origin, stop), StopItem(locomotive, fuelCar, stop, origin, all)));
     return entries.OrderBy(entry => entry.Group).ThenBy(entry => entry.Distance).Select(entry => entry.Item).ToList();
   }
 
@@ -65,12 +66,12 @@ internal static class RefuelMenu
     return MenuItem.Action(Join(pair.Select(stop => stop.LoadName).ToList()), () => Send(locomotive, pair), subtitle, disabled: !usable);
   }
 
-  private static MenuItem StopItem(BaseLocomotive locomotive, Car fuelCar, FuelStop stop, Vector3 origin)
+  private static MenuItem StopItem(BaseLocomotive locomotive, Car fuelCar, FuelStop stop, Vector3 origin, List<FuelStop> all)
   {
     var full = IsFull(fuelCar, stop);
     var stock = Fuel.InStock(stop);
     var subtitle = Where(stop.Town, full ? "full" : stock ? Distance(Away(origin, stop)) : "out of stock");
-    return MenuItem.Action(stop.Name, () => Send(locomotive, new List<FuelStop> { stop }), subtitle, disabled: full || !stock);
+    return MenuItem.Action(Fuel.Label(stop, all), () => Send(locomotive, new List<FuelStop> { stop }), subtitle, disabled: full || !stock);
   }
 
   private static void Send(BaseLocomotive locomotive, List<FuelStop> stops)

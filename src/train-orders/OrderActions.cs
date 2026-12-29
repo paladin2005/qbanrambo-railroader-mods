@@ -537,7 +537,7 @@ internal static class OrderActions
     {
       var id = stop.Id;
       var distance = Away(origin, stop);
-      entries.Add((1, distance, MenuItem.Action(stop.Name, () => Run(() => AddRefuel(locomotive, new[] { id })), Where(stop.Town, Fuel.Distance(distance)))));
+      entries.Add((1, distance, MenuItem.Action(Fuel.Label(stop), () => Run(() => AddRefuel(locomotive, new[] { id })), Where(stop.Town, Fuel.Distance(distance)))));
     }
     return entries.OrderBy(entry => entry.Group).ThenBy(entry => entry.Distance).Select(entry => entry.Item).ToList();
   }

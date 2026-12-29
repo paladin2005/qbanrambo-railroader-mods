@@ -293,7 +293,7 @@ internal sealed class FuelRun
 
   private AutoEngineerOrdersHelper Helper() => new(_locomotive, new AutoEngineerPersistence(_locomotive.KeyValueObject));
 
-  private static string Place(FuelStop stop) => string.IsNullOrEmpty(stop.Town) ? stop.Name : $"{stop.Name} at {stop.Town}";
+  private static string Place(FuelStop stop) => string.IsNullOrEmpty(stop.Town) ? Fuel.Label(stop) : $"{Fuel.Label(stop)} at {stop.Town}";
 
   private static void Say(string text) => Toast.Present(text, ToastPosition.Bottom);
 
