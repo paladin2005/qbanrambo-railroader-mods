@@ -427,7 +427,7 @@ internal sealed class RefuelWatch : MonoBehaviour
 
   private static AutoEngineerOrdersHelper Helper(BaseLocomotive locomotive) => new(locomotive, new AutoEngineerPersistence(locomotive.KeyValueObject));
 
-  private static string Place(FuelStop stop) => string.IsNullOrEmpty(stop.Town) ? stop.Name : $"{stop.Name} at {stop.Town}";
+  private static string Place(FuelStop stop) => string.IsNullOrEmpty(stop.Town) ? Fuel.Label(stop) : $"{Fuel.Label(stop)} at {stop.Town}";
 
   private static string Loads(Job job)
   {

@@ -61,6 +61,8 @@ When the engine's crew runs a train of the game's timetable (Company > Crews > T
 
 **Go to > Refuel** shows the locomotive's fuel levels and lists the loaders it can use: water towers, water columns and coaling towers for a steam locomotive, diesel stands for a diesel. The nearest are at the top, with the town and distance. Yards with coal and water next to each other also get a **Coal and water** entry that does both in one go. A fuel that's already full, or a loader whose stock has run out, is greyed out.
 
+When two loaders in the same town would otherwise look the same, as Bryson's three water stops do, the entry gets a landmark in parentheses: the nearest other kind of fuel ("Water (by the coal)"), its source industry, the nearest industry track, or a name from a small table for the base map's look-alikes ("Water (main line)"). The toasts during the run name the stop the same way.
+
 Click one and the engineer brings the train in so the tender's filler (or the locomotive's, on a tank engine or a diesel) stops right under the spout, with cars coupled or not, engine first or tender first. Then the spout comes down, the water hatch opens and the tender fills up. When it's full, the spout goes back up and the hatch closes. If the train stops a little off, it backs up and tries again, up to three times. Moving the train while it fills stops the refuelling. With two or more locomotives coupled together, each one is filled, always the nearest fill next, so the train works along the loaders.
 
 Coal and diesel come from the stock of the town's engine service industry, which you keep up by delivering coal and diesel there. Water never runs out.

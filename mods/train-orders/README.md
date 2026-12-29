@@ -154,6 +154,8 @@ A refuel order, such as "Refuel coal and water at Whittier", has a second line, 
 
 A loader out of stock is skipped with a message (coal and diesel come from the town's engine service industry; water never runs out). If the train can't line up with the spout after three tries, the orders pause. Pausing, skipping or clearing the orders while it fills puts the spout away. A refuel picked from Goto's **Refuel** menu while the window is open becomes a refuel order at 50%.
 
+Refuel entries that would otherwise look the same, as Bryson's three water stops do, get a landmark in parentheses, in the menu, the order's row and the messages during the run: the nearest other kind of fuel ("Water (by the coal)"), its source industry, the nearest industry track, or a name from a small table for the base map's look-alikes ("Water (main line)").
+
 ### Signals
 
 The engineer obeys the signals. A red automatic signal out on the line only makes it stop and go on slowly, but a red signal at a switch (an interlocking) makes it wait until the signal clears. With the signal system in CTC mode, someone has to clear those on the CTC panel. In ABS mode they clear by themselves, but they can stay red when the train itself is in the block ahead or a switch in it is thrown.
